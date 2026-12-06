@@ -35,25 +35,7 @@ const nextConfig = {
     // discovery do not reliably follow redirects).
     const canonicalHost = 'https://repofuse.com'
     const aliasHosts = ['www.repofuse.com', 'admin.repofuse.com', 'repo-app-architect.vercel.app']
-
-    // Rebrand (2026-12-06, Cole t73u): repofuse.com's public front door now serves
-    // Sell on Quay (https://sellonquay.com). Only the marketing pages move. Sign-in,
-    // /dashboard, /api/* (including the MCP server), /.well-known/*, and the legal
-    // pages stay on RepoFuse so existing accounts and MCP clients keep working.
-    // Temporary (307) on purpose so it is easy to undo: delete this block to roll back.
-    // The host gate covers the production domains and this project's preview URLs.
-    const quayHost = {
-      type: 'host',
-      value: '(?<host>(www\\.|admin\\.)?repofuse\\.com|repo-app-architect-.*\\.vercel\\.app)',
-    }
-    const quayUtm = 'utm_source=repofuse.com&utm_medium=redirect&utm_campaign=rebrand'
-    const quayRedirects = [
-      { source: '/', destination: `https://sellonquay.com/?${quayUtm}` },
-      { source: '/pricing', destination: `https://sellonquay.com/pricing?${quayUtm}` },
-      { source: '/mcp', destination: `https://sellonquay.com/?${quayUtm}` },
-    ].map((rule) => ({ ...rule, has: [quayHost], permanent: false }))
-
-    return [...quayRedirects, ...aliasHosts.flatMap((host) => [
+    return aliasHosts.flatMap((host) => [
       {
         source: '/',
         has: [{ type: 'host', value: host }],
@@ -66,7 +48,7 @@ const nextConfig = {
         destination: `${canonicalHost}/:path`,
         statusCode: 301,
       },
-    ])]
+    ])
   },
   async headers() {
     const configuredClerkOrigin = clerkFrontendOrigin(
